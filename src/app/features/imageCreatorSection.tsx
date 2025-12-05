@@ -14,6 +14,8 @@ export const ImgCreatorSection = () => {
   const [inputValue, setInputValue] = useState("");
   const [generatedImg, setGeneratedImg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const token = process.env.NEXT_PUBLIC_TOKEN;
+  console.log(token, "token");
 
   const handleGenerate = async () => {
     if (!inputValue) return;
@@ -23,9 +25,18 @@ export const ImgCreatorSection = () => {
     try {
       const res = await fetch("/api/creator", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({ prompt: inputValue }),
       });
+
+      if (!res.ok) {
+        console.log("Server error", await res.text());
+        return;
+      }
 
       const data = await res.json();
       if (data.image) {
