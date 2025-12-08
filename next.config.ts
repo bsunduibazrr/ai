@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   env: {
     NEXT_PUBLIC_TOKEN: process.env.NEXT_PUBLIC_TOKEN || "",
+    GEMINI_KEY: process.env.GEMINI_KEY || "",
   },
 };
 

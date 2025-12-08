@@ -17,6 +17,8 @@ export const ChatModal = ({ onClose }: ChatModalProps) => {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const key = process.env.GEMINI_KEY;
+  console.log(key, "here is token");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -73,7 +75,7 @@ export const ChatModal = ({ onClose }: ChatModalProps) => {
           <h2 className="text-lg font-semibold text-black">Chat Assistant</h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-red-500"
+            className="text-gray-500 hover:text-red-500 border border-gray-400 w-7 rounded-full"
           >
             ✕
           </button>

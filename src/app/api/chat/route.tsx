@@ -1,53 +1,35 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_KEY!);
 
 export async function POST(req: NextRequest) {
   try {
     const { message } = await req.json();
-    if (!message)
-      return NextResponse.json({ error: "Message required" }, { status: 400 });
 
-    const HF_API_KEY = process.env.NEXT_PUBLIC_TOKEN;
-    if (!HF_API_KEY)
+    if (!message) {
       return NextResponse.json(
-        { error: "HF_API_KEY missing" },
-        { status: 500 }
-      );
-
-    const hfRes = await fetch(
-      "https://router.huggingface.co/models/DeepSeek/deepseek-v3",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${HF_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          inputs: message,
-          parameters: { max_new_tokens: 512, temperature: 0.7 },
-          options: { wait_for_model: true },
-        }),
-      }
-    );
-
-    const json = await hfRes.json();
-
-    if (!hfRes.ok) {
-      return NextResponse.json(
-        { error: JSON.stringify(json) },
-        { status: 500 }
+        { error: "Message is required" },
+        { status: 400 }
       );
     }
 
+    const systemPrompt = `You are an AI assistant helping in English.
+User message: ${message}`;
+
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+    const result = await model.generateContent(systemPrompt);
+
     const reply =
-      Array.isArray(json) && json[0]?.generated_text
-        ? json[0].generated_text
-        : json?.generated_text || "No reply generated.";
+      result?.response?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "No reply generated.";
 
     return NextResponse.json({ reply });
   } catch (err: any) {
-    console.error(err);
+    console.error("API ERROR:", err);
     return NextResponse.json(
-      { error: err.message || "Server error" },
+      { error: err?.message || "Server error" },
       { status: 500 }
     );
   }

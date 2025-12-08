@@ -35,7 +35,7 @@ export const IngredientSection = () => {
         setIngredients("Failed to generate ingredients.");
       }
     } catch {
-      setIngredients("⚠️ Server error occurred.");
+      setIngredients(" Server error occurred.");
     }
 
     setLoading(false);
@@ -117,12 +117,11 @@ export const IngredientSection = () => {
         </div>
       </div>
 
-      <button
-        className="fixed bottom-6 right-6 md:right-10 cursor-pointer "
-        onClick={() => setChatModal(true)}
-      >
-        <MessageLogo />
-      </button>
+      <div className="w-full max-w-2xl flex justify-end pt-10 cursor-pointer">
+        <button onClick={() => setChatModal(true)} className="cursor-pointer">
+          <MessageLogo />
+        </button>
+      </div>
 
       {chatModal && <ChatModal onClose={() => setChatModal(false)} />}
     </div>
